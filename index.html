@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Woods Academy | Excellence in Education</title>
+  <meta name="description" content="Woods Academy is a leading educational institution focused on academic excellence, character building, and holistic development.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">Woods Academy</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#academics">Academics</a>
+    <a href="#admissions">Admissions</a>
+    <a href="#facilities">Facilities</a>
+    <a href="#activities">Activities</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section id="home" class="hero">
+  <h1>Shaping Future Leaders</h1>
+  <p>Woods Academy provides quality education with strong values, innovation, and care.</p>
+  <a href="#admissions" class="btn">Admissions Open</a>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <h2>About Woods Academy</h2>
+  <p>Woods Academy is committed to academic excellence and holistic development.</p>
+</section>
+
+<!-- ADMISSIONS FORM -->
+<section id="admissions">
+  <h2>Admission Enquiry</h2>
+  <form class="form">
+    <input type="text" name="studentName" placeholder="Student Name" required>
+    <input type="text" name="parentName" placeholder="Parent Name" required>
+    <input type="email" name="email" placeholder="Email" required>
+    <select name="class">
+      <option value="">Preferred Class</option>
+      <option>Pre-Primary</option>
+      <option>Primary</option>
+      <option>Secondary</option>
+    </select>
+    <button type="submit">Submit</button>
+  </form>
+</section>
+
+<!-- NEWS -->
+<section>
+  <h2>News & Announcements</h2>
+  <div id="news-container"></div>
+</section>
+
+<!-- CONTACT FORM -->
+<section id="contact">
+  <h2>Contact Us</h2>
+  <form class="form">
+    <input type="text" name="name" placeholder="Your Name" required>
+    <input type="email" name="email" placeholder="Your Email" required>
+    <textarea name="message" placeholder="Your Message"></textarea>
+    <button type="submit">Send</button>
+  </form>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 Woods Academy. All rights reserved.</p>
+</footer>
+
+<!-- 🔥 FIREBASE SDK (REQUIRED) -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+<!-- 🔥 FIREBASE + WEBSITE SCRIPT -->
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyAV53oIeoqrV5DTwJiWDXwoP5m3xHKY5BY",
+    authDomain: "woods-academy.firebaseapp.com",
+    projectId: "woods-academy",
+    storageBucket: "woods-academy.firebasestorage.app",
+    messagingSenderId: "651032145082",
+    appId: "1:651032145082:web:241662b84aff2289bb6683"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  // FORM SUBMISSION
+  document.querySelectorAll('.form').forEach(form => {
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const data = {};
+      new FormData(form).forEach((v, k) => data[k] = v);
+
+      const collection = form.querySelector('select') ? 'admissions' : 'contact';
+      await db.collection(collection).add(data);
+
+      alert("Form submitted successfully!");
+      form.reset();
+    });
+  });
+
+  // LOAD NEWS
+  const newsContainer = document.getElementById('news-container');
+  db.collection('news').orderBy('date', 'desc').get().then(snapshot => {
+    snapshot.forEach(doc => {
+      const n = doc.data();
+      const div = document.createElement('div');
+      div.innerHTML = `<h4>${n.title}</h4><p>${n.description}</p>`;
+      newsContainer.appendChild(div);
+    });
+  });
+</script>
+
+</body>
+</html>
